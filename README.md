@@ -61,6 +61,25 @@ npm run build
 | 碳储量 | `carbon` | 碳储量 | 碳库类型、碳密度、估算方法 |
 | 年度汇总 | `summary` | 年度汇总 | 汇总年份、监测指标、汇总人员 |
 
+## 昆虫诱捕：跨期检索与归还托管
+
+`昆虫诱捕`（`/insect`）在通用工作台之外提供跨期回收档案页 `src/views/insect/InsectArchiveView.vue`：
+
+- 播种档案含 **3200 条回收记录**（`src/domain/insect-archive.ts` 确定性生成），其中内置两组关键样例：
+  - `H-3206`：三个回收轮次 `CUST-H3206-R1/R2/R3`，第一轮原回收登记为「已撤回」，末条历史（2026-04-08，`CUST-H3206-R3`）仍可按原回收日期定位；
+  - `T-28`：两个相邻周的独立归还申请——上周件 `CUST-T28-W1`（采样窗口 2026-04-06～04-12，核对日 04-12，入库秤单 6 克签章可核，具名复称人陆衡）与本周补报件 `CUST-T28-W2`（采样日 2026-04-13，仍待接收）。
+- 同一诱捕器编号的每个轮次都有**独立归还托管凭据**，行以 `id + 凭据` 唯一标识，检索结果按编号分组、按轮次/原回收日期排序，不会仅凭编号互相替换。
+- 性能：档案表**分页渲染**（默认每页 50 条，可选 20/50/100），1280×800 冷开 3200 条时首屏数据行恒为 50（验收上限 105）；筛选与分页都在内存数据层完成，导出 `昆虫诱捕清单.csv` 覆盖当前命中的**全部轮次**（不受分页限制，含原回收日期、归还日期、轮次、凭据、秤单与去向列）。
+- 旧交接页 `/insect/round/:id`（`src/views/insect/HandoverView.vue`，`:id` 也接受凭据编号）保留旧班、原回收/归还日期、保管人、后续去向、同编号轮次与交接轨迹。
+- 栖息地评估 `/habitat`（`src/views/habitat/HabitatReceptionView.vue`）是托管凭据接收台：凭据核验（裸编号命中多轮时必须选择具体轮次）、采样日窗口核对（04-12 通过、04-13 凭上周凭据被拒绝且不写改上周签收日期）、入账台账。
+- 共享办理组件 `src/components/CustodyPanel.vue` 实现状态机（纯逻辑在 `src/domain/insect-archive.ts`）：
+  `待接收 → 待裁决 → 已结案·原秤单入账（仅入账秤单克重，6 克）`
+  或 `待裁决 → 待复称 → 已转交复称人（具名领取，有效领件号）→ 已结案·新秤单核销`。
+  领件生效后旧秤单销账被领域规则拒绝；原单结案后具名复称人的领取被关闭。
+- 所有写操作经 `src/api/insect-archive-service.ts` → `local-store.updateRows` 做「以 localStorage 最新内容为准」的同步读-改-写；`local-store` 监听 `storage`/`pageshow` 并提供 `subscribeStore`，`src/composables/useStoreSync.ts` 让多个标签页/重开页面实时反映同一次授权结论。
+
+领域规则单测：`frontend/tests/insect-archive.test.ts`（`npm test`）。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

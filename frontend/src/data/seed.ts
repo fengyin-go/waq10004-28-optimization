@@ -1,6 +1,8 @@
 import type { EntryRow } from './types'
+import { buildInsectArchive } from '@/domain/insect-archive'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
+// 昆虫诱捕模块播种含 3200 条回收记录的跨期档案（含 H-3206、T-28 关键轮次）。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
   "plot": [
     {
@@ -412,47 +414,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "根系采样样例3"
     }
   ],
-  "insect": [
-    {
-      "id": 1,
-      "status": "草稿",
-      "pending": true,
-      "abnormal": false,
-      "诱捕器编号": "INSE-0001",
-      "诱捕方式": "昆虫诱捕样例1",
-      "捕获数量": 10,
-      "登记编号": "INSE-0001",
-      "负责人": "昆虫诱捕样例1",
-      "生效版本": "昆虫诱捕样例1",
-      "附注": "昆虫诱捕样例1"
-    },
-    {
-      "id": 2,
-      "status": "待确认",
-      "pending": true,
-      "abnormal": true,
-      "诱捕器编号": "INSE-0002",
-      "诱捕方式": "昆虫诱捕样例2",
-      "捕获数量": 20,
-      "登记编号": "INSE-0002",
-      "负责人": "昆虫诱捕样例2",
-      "生效版本": "昆虫诱捕样例2",
-      "附注": "昆虫诱捕样例2"
-    },
-    {
-      "id": 3,
-      "status": "已确认",
-      "pending": false,
-      "abnormal": false,
-      "诱捕器编号": "INSE-0003",
-      "诱捕方式": "昆虫诱捕样例3",
-      "捕获数量": 30,
-      "登记编号": "INSE-0003",
-      "负责人": "昆虫诱捕样例3",
-      "生效版本": "昆虫诱捕样例3",
-      "附注": "昆虫诱捕样例3"
-    }
-  ],
+  "insect": buildInsectArchive(),
   "bird": [
     {
       "id": 1,
